@@ -5,6 +5,7 @@
 <!-- VERSIONS_START -->
 
 - [buildkit](./containers/buildkit/README.md) - `ghcr.io/expnt/containers/buildkit`
+- [cnpg-teleport](./containers/cnpg-teleport/README.md) - `ghcr.io/expnt/containers/cnpg-teleport`
 - [deno](./containers/deno/README.md) - `ghcr.io/expnt/containers/deno`
 - [docker](./containers/docker/README.md) - `ghcr.io/expnt/containers/docker`
 - [minio](./containers/minio/README.md) - `ghcr.io/expnt/containers/minio`

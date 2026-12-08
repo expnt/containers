@@ -1,0 +1,36 @@
+VERSION 0.8
+IMPORT .. AS common
+
+ARG --global BASE_VERSION
+ARG --global TAG
+ARG --global GITHUB_REPOSITORY_OWNER
+
+# CloudNativePG "standard" image (pgaudit, pgvector, pg-failover-slots) plus wal2json,
+# the logical decoding plugin Teleport's PostgreSQL backend needs for its change feed.
+cnpg-teleport-base:
+    FROM ghcr.io/cloudnative-pg/postgresql:$BASE_VERSION-standard-bookworm
+    DO common+ADD_LABELS
+
+validate:
+    FROM +cnpg-teleport-base
+    RUN --no-cache test -n "$BASE_VERSION" || (echo "BASE_VERSION is required" && exit 1)
+
+build:
+    BUILD +validate
+    FROM +cnpg-teleport-base
+    USER root
+    # wal2json comes from the PGDG repository the base image already configures.
+    # The OS upgrade picks up Debian security fixes released after the base was built.
+    RUN set -eux && \
+        PG_MAJOR="${BASE_VERSION%%.*}" && \
+        apt-get update && \
+        apt-get upgrade -y --no-install-recommends && \
+        apt-get install -y --no-install-recommends "postgresql-${PG_MAJOR}-wal2json" && \
+        test -f "/usr/lib/postgresql/${PG_MAJOR}/lib/wal2json.so" && \
+        apt-get clean && \
+        rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /var/cache/apt/*
+    USER 26
+    DO common+SAVE_IMAGE --IMAGE_NAME=cnpg-teleport --TAG=${TAG} --GITHUB_REPOSITORY_OWNER=${GITHUB_REPOSITORY_OWNER}
+
+build-multiplatform:
+    DO --pass-args common+BUILD_MULTIPLATFORM --TARGET=./cnpg-teleport+build
