@@ -1,9 +1,0 @@
-image_name: cnpg-teleport
-tag_pattern: "{base_version}"
-versions:
-  - base_version: "16.16"
-watch:
-  - pattern: ^16\.\d+$
-    source: ghcr.io/cloudnative-pg/postgresql
-    target: base_version
-    type: docker
